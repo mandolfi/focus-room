@@ -25,7 +25,6 @@ it('mostra goal e conto alla rovescia, e sopravvive a una ricarica', () => {
   render(<Harness />)
   expect(screen.getByText('24:00')).toBeTruthy()
   expect(screen.getByText('Scrivere il capitolo')).toBeTruthy()
-  expect(document.title).toContain('24:00')
 })
 it('il goal è facoltativo; a fine fase propone la pausa', () => {
   render(<Harness />)

@@ -7,7 +7,10 @@ export function useMixer(mix: Mix, onChange: (mix: Mix) => void) {
   const players = useRef(new Map<ChannelId, HTMLAudioElement>())
 
   useEffect(() => {
-    const fail = (id: ChannelId) => setFailed((f) => (f.includes(id) ? f : [...f, id]))
+    const fail = (id: ChannelId) => {
+      players.current.delete(id) // il prossimo Suona riparte da un elemento nuovo
+      setFailed((f) => (f.includes(id) ? f : [...f, id]))
+    }
     for (const id of CHANNELS) {
       const volume = mix[id] ?? 0
       let audio = players.current.get(id)
@@ -32,7 +35,7 @@ export function useMixer(mix: Mix, onChange: (mix: Mix) => void) {
   return {
     playing,
     failed,
-    play: () => setPlaying(true),
+    play: () => { setFailed([]); setPlaying(true) },
     stop: () => setPlaying(false),
     setVolume: (id: ChannelId, v: number) => onChange({ ...mix, [id]: v }),
   }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as p from '../domain/pomodoro'
-import { load, save } from '../domain/storage'
+import { load, save, watch } from '../domain/storage'
 
 interface Saved { timer: p.Timer; durations: p.Durations }
 
@@ -40,6 +40,7 @@ export function usePomodoro() {
   const { timer, durations } = state
 
   useEffect(() => { save('pomodoro', state) }, [state])
+  useEffect(() => watch('pomodoro', isSaved, (s) => { setNow(Date.now()); setState(s) }), [])
 
   const update = useCallback((fn: (t: p.Timer, d: p.Durations) => p.Timer) => {
     setNow(Date.now())

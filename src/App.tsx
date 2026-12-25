@@ -3,7 +3,8 @@ import { Widget } from './components/Widget'
 import { isMix, type Mix } from './domain/audio'
 import { DEFAULT_LAYOUT, isLayout, type Box, type Layout, type WidgetId } from './domain/layout'
 import { ROOMS } from './domain/rooms'
-import { load, save } from './domain/storage'
+import { clock } from './domain/clock'
+import { load, onSaveError, save, watch } from './domain/storage'
 import { isThoughts } from './domain/thoughts'
 import { useMixer } from './hooks/useMixer'
 import { usePomodoro } from './hooks/usePomodoro'
@@ -23,7 +24,9 @@ export default function App() {
   const [mix, setMix] = useState<Mix>(() => load('mix', room.mix, isMix))
   const [layout, setLayout] = useState<Layout>(() => load('layout', DEFAULT_LAYOUT, isLayout))
   const [thoughts, setThoughts] = useState(() => load('parking', [], isThoughts))
-  const [canSave] = useState(() => save('probe', 1))
+  const [canSave, setCanSave] = useState(() => save('probe', 1))
+  // Prima degli effetti che salvano, così nessun errore va perso.
+  useEffect(() => onSaveError(() => setCanSave(false)), [])
   const [showAll, setShowAll] = useState(false)
   const pomodoro = usePomodoro()
   const mixer = useMixer(mix, setMix)
@@ -32,14 +35,27 @@ export default function App() {
   const working = phase === 'work' && status === 'running'
   const zen = working && !showAll
   if (!working && showAll) setShowAll(false)
+  const active = status !== 'idle'
+  const time = clock(pomodoro.leftMs)
+  useEffect(() => { document.title = active ? `${time} · Focus Room` : 'Focus Room' }, [active, time])
 
   // All'inizio di una pausa le distrazioni parcheggiate tornano in vista.
   const [seenPhase, setSeenPhase] = useState<typeof phase>('work')
   if (phase !== seenPhase) {
     setSeenPhase(phase)
-    if (phase !== 'work') setLayout((l) => ({ ...l, parking: { ...l.parking, open: true } }))
+    if (phase !== 'work') setLayout((l) => ({ ...l, timer: { ...l.timer, open: true }, parking: { ...l.parking, open: true } }))
   }
 
+  useEffect(() => {
+    const stop = [
+      watch('lang', isLang, setLang),
+      watch('room', isString, setRoomId),
+      watch('mix', isMix, setMix),
+      watch('layout', isLayout, setLayout),
+      watch('parking', isThoughts, setThoughts),
+    ]
+    return () => stop.forEach((off) => off())
+  }, [])
   useEffect(() => { save('lang', lang); document.documentElement.lang = lang }, [lang])
   useEffect(() => { save('room', roomId) }, [roomId])
   useEffect(() => { save('mix', mix) }, [mix])
@@ -75,10 +91,10 @@ export default function App() {
 
       {!canSave && <p role="alert" className="alert">{t(lang, 'storageError')}</p>}
 
-      {WIDGETS.filter((id) => layout[id].open).map((id) => (
+      {WIDGETS.filter((id) => layout[id].open || (id === 'timer' && active)).map((id) => (
         <Widget key={id} id={id} title={t(lang, id)} closeLabel={t(lang, 'close')} box={layout[id]}
           className={zen && id !== 'timer' ? 'zen-hidden' : ''}
-          onMove={(x, y) => setBox(id, { x, y })} onClose={() => setBox(id, { open: false })}>
+          onMove={(x, y) => setBox(id, { x, y })} onClose={id === 'timer' && active ? undefined : () => setBox(id, { open: false })}>
           {content[id]}
         </Widget>
       ))}

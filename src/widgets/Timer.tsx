@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Durations, Phase } from '../domain/pomodoro'
 import type { Pomodoro } from '../hooks/usePomodoro'
+import { clock } from '../domain/clock'
 import { t, type Lang, type MessageKey } from '../i18n/t'
 
 const PHASE: Record<Phase, MessageKey> = { work: 'phaseWork', short: 'phaseShort', long: 'phaseLong' }
@@ -8,20 +9,13 @@ const FIELDS: [keyof Durations, MessageKey][] = [
   ['work', 'phaseWork'], ['short', 'phaseShort'], ['long', 'phaseLong'], ['every', 'every'],
 ]
 
-const clock = (ms: number) => {
-  const s = Math.ceil(ms / 1000)
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
-}
-
 export function Timer({ lang, pomodoro }: { lang: Lang; pomodoro: Pomodoro }) {
   const { timer, durations, leftMs } = pomodoro
   const [goal, setGoal] = useState('')
+  // Il testo che si sta scrivendo in un campo durata, anche se ancora non valido.
+  const [draft, setDraft] = useState<{ key: keyof Durations; text: string } | null>(null)
   const idle = timer.status === 'idle'
   const time = clock(leftMs)
-
-  useEffect(() => {
-    document.title = idle ? 'Focus Room' : `${time} · Focus Room`
-  }, [idle, time])
 
   return (
     <div className="timer">
@@ -50,8 +44,15 @@ export function Timer({ lang, pomodoro }: { lang: Lang; pomodoro: Pomodoro }) {
           {FIELDS.map(([key, label]) => (
             <label key={key} className="duration">
               {t(lang, label)}
-              <input type="number" min={1} max={key === 'every' ? 12 : 180} value={durations[key]}
-                onChange={(e) => pomodoro.setDurations({ ...durations, [key]: e.target.valueAsNumber })} />
+              <input type="number" min={1} max={key === 'every' ? 12 : 180}
+                value={draft?.key === key ? draft.text : durations[key]}
+                onBlur={() => setDraft(null)}
+                onChange={(e) => {
+                  const text = e.target.value
+                  setDraft({ key, text })
+                  const n = Number(text)
+                  if (text && n >= 1 && n <= (key === 'every' ? 12 : 180)) pomodoro.setDurations({ ...durations, [key]: n })
+                }} />
             </label>
           ))}
         </details>

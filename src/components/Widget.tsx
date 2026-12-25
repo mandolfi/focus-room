@@ -7,7 +7,7 @@ interface Props {
   closeLabel: string
   box: Box
   onMove: (x: number, y: number) => void
-  onClose: () => void
+  onClose?: () => void
   className?: string
   children: ReactNode
 }
@@ -51,7 +51,7 @@ export function Widget({ id, title, closeLabel, box, onMove, onClose, className 
         onPointerCancel={drop}
       >
         <h2>{title}</h2>
-        <button type="button" aria-label={closeLabel} onClick={onClose}>×</button>
+        {onClose && <button type="button" aria-label={closeLabel} onClick={onClose}>×</button>}
       </header>
       <div className="widget-body">{children}</div>
     </section>
