@@ -13,3 +13,18 @@
 ## Carattere
 
 Shippori Mincho (SIL Open Font License 1.1), dal pacchetto `@fontsource/shippori-mincho`.
+
+## Audio (CC0, da OpenGameArt)
+
+File ritagliati, normalizzati e convertiti in MP3.
+
+| File | Fonte |
+|---|---|
+| piano.mp3 | opengameart.org/content/snowfall |
+| jazz.mp3 | opengameart.org/content/jazzy-blues |
+| flute.mp3 | opengameart.org/content/underwater-theme |
+| koto.mp3 | opengameart.org/content/hot-springs-town |
+| beach.mp3 | opengameart.org/content/sea-and-river-wave-sounds |
+| rain.mp3 | opengameart.org/content/rain-loopable |
+| wind.mp3 | opengameart.org/content/wind1 |
+| river.mp3 | opengameart.org/content/park-ambiences |

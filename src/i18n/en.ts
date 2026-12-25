@@ -29,7 +29,6 @@ export const en: Record<keyof typeof it, string> = {
   rain: 'Rain',
   wind: 'Wind',
   river: 'River',
-  bar: 'Café chatter',
   roomLibrary: 'Rainy library',
   roomCafe: 'Jazz café',
   roomGarden: 'Zen garden',

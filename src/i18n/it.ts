@@ -27,7 +27,6 @@ export const it = {
   rain: 'Pioggia',
   wind: 'Vento',
   river: 'Fiume',
-  bar: 'Bar',
   roomLibrary: 'Biblioteca piovosa',
   roomCafe: 'Jazz café',
   roomGarden: 'Giardino zen',
