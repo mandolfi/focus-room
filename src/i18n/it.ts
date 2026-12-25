@@ -4,6 +4,8 @@ export const it = {
   resume: 'Riprendi',
   cancel: 'Annulla',
   close: 'Chiudi',
+  moveWithArrows: 'sposta con le frecce',
+  nextGoal: 'Dopo',
   timer: 'Pomodoro',
   mixer: 'Audio',
   parking: 'Parcheggio distrazioni',

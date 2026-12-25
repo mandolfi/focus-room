@@ -1,10 +1,15 @@
-import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { clamp, type Box } from '../domain/layout'
+
+// L'ultimo toccato (o appena aperto) sta davanti.
+let top = 0
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
 interface Props {
   id: string
   title: string
   closeLabel: string
+  moveLabel?: string
   box: Box
   onMove: (x: number, y: number) => void
   onClose?: () => void
@@ -12,9 +17,11 @@ interface Props {
   children: ReactNode
 }
 
-export function Widget({ id, title, closeLabel, box, onMove, onClose, className = '', children }: Props) {
+export function Widget({ id, title, closeLabel, moveLabel = '', box, onMove, onClose, className = '', children }: Props) {
   const ref = useRef<HTMLElement>(null)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
+  const [z, setZ] = useState(() => ++top)
+  const front = () => { if (z !== top) setZ(++top) }
 
   const move = (x: number, y: number) => {
     const el = ref.current!
@@ -41,10 +48,24 @@ export function Widget({ id, title, closeLabel, box, onMove, onClose, className 
   }
   const drop = () => { drag.current = null }
 
+  const nudge = (e: KeyboardEvent) => {
+    const arrow = ARROWS[e.key]
+    if (!arrow || e.target !== e.currentTarget || window.innerWidth < 768) return
+    e.preventDefault()
+    const step = e.shiftKey ? 40 : 10
+    move(box.x + arrow[0] * step, box.y + arrow[1] * step)
+  }
+
   return (
-    <section ref={ref} id={`widget-${id}`} aria-label={title} className={`widget ${className}`} style={{ left: box.x, top: box.y }}>
+    <section ref={ref} id={`widget-${id}`} aria-label={title} className={`widget ${className}`} style={{ left: box.x, top: box.y, zIndex: z }}
+      onPointerDownCapture={front} onFocusCapture={front}>
       <header
         className="widget-bar"
+        tabIndex={0}
+        role="group"
+        aria-label={`${title}: ${moveLabel}`}
+        aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+        onKeyDown={nudge}
         onPointerDown={down}
         onPointerMove={(e) => { if (drag.current) move(e.clientX - drag.current.dx, e.clientY - drag.current.dy) }}
         onPointerUp={drop}

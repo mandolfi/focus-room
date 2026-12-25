@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import { nextThreshold, stats, unlocked, type Session } from '../domain/progress'
 import { prizeKind } from '../domain/prizes'
+import { useNow } from '../hooks/useNow'
 import { t, type Lang } from '../i18n/t'
 
 export function Diary({ lang, log }: { lang: Lang; log: Session[] }) {
-  const [now] = useState(() => Date.now())
+  const now = useNow()
   const s = stats(log, now)
   const next = nextThreshold(s.xp)
   const rows = [

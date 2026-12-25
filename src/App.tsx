@@ -4,6 +4,7 @@ import { isAlarms } from './domain/alarms'
 import { isMix, type Mix } from './domain/audio'
 import { DEFAULT_LAYOUT, isLayout, type Box, type Layout, type WidgetId } from './domain/layout'
 import { isEmpty, isNotes, MAX_NOTES, newNote, type Note } from './domain/notes'
+import { goalFrom } from './domain/bridge'
 import { addSession, isSessions, stats, unlocked } from './domain/progress'
 import { prizeKind } from './domain/prizes'
 import { ROOMS } from './domain/rooms'
@@ -33,7 +34,13 @@ export default function App() {
   const [roomId, setRoomId] = useState(() => load('room', ROOMS[0].id, isString))
   const room = ROOMS.find((r) => r.id === roomId) ?? ROOMS[0]
   const [mix, setMix] = useState<Mix>(() => load('mix', room.mix, isMix))
-  const [layout, setLayout] = useState<Layout>(() => ({ ...DEFAULT_LAYOUT, ...load('layout', {}, isLayout) }))
+  const [incoming] = useState(() => goalFrom(location.search))
+  // Il goal non ancora avviato: si conserva, così quello arrivato da Agendo non va perso.
+  const [goal, setGoal] = useState(() => incoming || load('goal', '', isString))
+  const [layout, setLayout] = useState<Layout>(() => {
+    const saved = { ...DEFAULT_LAYOUT, ...load('layout', {}, isLayout) }
+    return incoming ? { ...saved, timer: { ...saved.timer, open: true } } : saved
+  })
   const [alarms, setAlarms] = useState(() => load('alarms', [], isAlarms))
   const [notes, setNotes] = useState(() => load('notes', [], isNotes))
   const [thoughts, setThoughts] = useState(() => load('parking', [], isThoughts))
@@ -72,8 +79,19 @@ export default function App() {
     if (phase !== 'work') setLayout((l) => ({ ...l, timer: { ...l.timer, open: true }, parking: { ...l.parking, open: true } }))
   }
 
+  // Letto il `?goal=`, lo toglie dall'indirizzo (una ricarica non lo riapplica) e porta lì il timer.
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (!url.searchParams.has('goal')) return
+    url.searchParams.delete('goal')
+    history.replaceState(history.state, '', url)
+    const timer = document.getElementById('widget-timer')
+    if (incoming) (timer?.querySelector<HTMLElement>('#goal') ?? timer?.querySelector<HTMLElement>('.widget-bar'))?.focus()
+  }, [incoming])
+
   useEffect(() => {
     const stop = [
+      watch('goal', isString, setGoal),
       watch('lang', isLang, setLang),
       watch('room', isString, setRoomId),
       watch('mix', isMix, setMix),
@@ -87,6 +105,7 @@ export default function App() {
   }, [])
   useEffect(() => { save('lang', lang); document.documentElement.lang = lang }, [lang])
   useEffect(() => { save('room', roomId) }, [roomId])
+  useEffect(() => { save('goal', goal) }, [goal])
   useEffect(() => { save('mix', mix) }, [mix])
   useEffect(() => { save('layout', layout) }, [layout])
   useEffect(() => { save('parking', thoughts) }, [thoughts])
@@ -107,7 +126,7 @@ export default function App() {
     diary: <Diary lang={lang} log={log} />,
     calculator: <Calculator />,
     alarms: <Alarms lang={lang} alarms={alarms} onChange={setAlarms} />,
-    timer: <Timer lang={lang} pomodoro={pomodoro} />,
+    timer: <Timer lang={lang} pomodoro={pomodoro} draft={[goal, setGoal]} />,
     mixer: <Mixer lang={lang} mix={mix} mixer={mixer} />,
     parking: <Parking lang={lang} items={thoughts} onChange={setThoughts} />,
   }
@@ -141,8 +160,10 @@ export default function App() {
 
       {!canSave && <p role="alert" className="alert">{t(lang, 'storageError')}</p>}
 
+      {/* Contesto proprio: l'ordine dei widget non supera barra e avvisi. */}
+      <div className="stack">
       {WIDGETS.filter((id) => layout[id].open || (id === 'timer' && active)).map((id) => (
-        <Widget key={id} id={id} title={t(lang, id)} closeLabel={t(lang, 'close')} box={layout[id]}
+        <Widget key={id} id={id} title={t(lang, id)} closeLabel={t(lang, 'close')} moveLabel={t(lang, 'moveWithArrows')} box={layout[id]}
           className={zen && id !== 'timer' ? 'zen-hidden' : ''}
           onMove={(x, y) => setBox(id, { x, y })} onClose={id === 'timer' && active ? undefined : () => setBox(id, { open: false })}>
           {content[id]}
@@ -150,7 +171,7 @@ export default function App() {
       ))}
 
       {notes.map((note) => (
-        <Widget key={note.id} id={note.id} title={t(lang, 'note')} closeLabel={t(lang, 'close')} box={{ x: note.x, y: note.y, open: true }}
+        <Widget key={note.id} id={note.id} title={t(lang, 'note')} closeLabel={t(lang, 'close')} moveLabel={t(lang, 'moveWithArrows')} box={{ x: note.x, y: note.y, open: true }}
           className={`note ${zen ? 'zen-hidden' : ''}`} onMove={(x, y) => editNote(note.id, { x, y })} onClose={() => removeNote(note)}>
           {note.kind === 'text' ? (
             <textarea value={note.text} maxLength={500} aria-label={t(lang, 'note')} placeholder={t(lang, 'notePlaceholder')}
@@ -160,6 +181,7 @@ export default function App() {
           )}
         </Widget>
       ))}
+      </div>
 
       <Shelf lang={lang} count={unlocked(stats(log, 0).xp)} still={working} className={zen ? 'zen-hidden' : ''} />
       {phase !== 'work' && !skippedBreak && <Exercises lang={lang} onSkip={() => setSkippedBreak(true)} />}
