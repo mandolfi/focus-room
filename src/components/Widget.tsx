@@ -37,7 +37,7 @@ export function Widget({ id, title, closeLabel, box, onMove, onClose, className 
   const down = (e: PointerEvent) => {
     if ((e.target as Element).closest('button') || window.innerWidth < 768) return
     drag.current = { dx: e.clientX - box.x, dy: e.clientY - box.y }
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    try { e.currentTarget.setPointerCapture?.(e.pointerId) } catch { /* puntatore già rilasciato */ }
   }
   const drop = () => { drag.current = null }
 
