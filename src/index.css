@@ -1,0 +1,65 @@
+/* Vetro affumicato sopra la foto della stanza; un solo accento color lanterna. */
+:root {
+  --ink: #f4efe6; --mute: #b9b4ac; --glass: rgb(18 20 24 / 0.72); --line: rgb(244 239 230 / 0.16); --lamp: #f2b661;
+  font: 15px/1.45 'Segoe UI Variable Text', ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink); background: #14161a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, .time, .goal { font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', Georgia, serif; font-weight: 500; }
+h2 { margin: 0; font-size: 1rem; }
+a { color: var(--ink); }
+button, input { font: inherit; color: inherit; }
+button { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; }
+button:hover { background: rgb(244 239 230 / 0.1); }
+button[aria-pressed='true'] { border-color: var(--lamp); color: var(--lamp); }
+button.primary { background: var(--lamp); border-color: var(--lamp); color: #221a0e; font-weight: 600; }
+input:not([type='range'], [type='checkbox']) { background: rgb(0 0 0 / 0.3); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.45rem 0.7rem; width: 100%; }
+input[type='range'], input[type='checkbox'] { accent-color: var(--lamp); }
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+
+.room { min-height: 100dvh; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.75rem; }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; background: var(--glass); backdrop-filter: blur(14px); border-radius: 999px; padding: 0.35rem 0.5rem; }
+.widget { position: absolute; width: 19rem; background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 18px 40px rgb(0 0 0 / 0.35); }
+.widget-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.6rem 0.5rem 1rem; cursor: grab; touch-action: none; user-select: none; border-bottom: 1px solid var(--line); }
+.widget-bar button { border: 0; }
+.widget-body { padding: 0.9rem 1rem 1rem; max-height: 65dvh; overflow: auto; }
+
+.timer { text-align: center; }
+.timer form, .timer details { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.timer details { text-align: left; color: var(--mute); }
+.phase { margin: 0; color: var(--mute); letter-spacing: 0.04em; }
+.time { margin: 0; font-size: 4.25rem; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.goal { font-size: 1.15rem; color: var(--lamp); margin: 0.25rem 0 0.75rem; overflow-wrap: anywhere; }
+.row { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+.duration { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.duration input { width: 5rem !important; }
+
+.mixer { display: grid; gap: 0.4rem; }
+.channel { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.25rem 0.5rem; }
+.channel small { grid-column: 2; color: var(--mute); }
+.thoughts { list-style: none; margin: 0; padding: 0; }
+.thoughts li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.2rem 0; overflow-wrap: anywhere; }
+.thoughts button { border: 0; padding: 0 0.4rem; }
+.done { text-decoration: line-through; color: var(--mute); }
+.empty { margin: 0; color: var(--mute); }
+
+.dock { position: fixed; bottom: 1rem; left: 50%; translate: -50%; width: min(28rem, calc(100% - 2rem)); display: flex; gap: 0.5rem; background: var(--glass); backdrop-filter: blur(14px); border-radius: 999px; padding: 0.35rem; }
+.capture { flex: 1; }
+.dock input { border-radius: 999px !important; }
+.dock button { white-space: nowrap; }
+.alert { margin: 0 0.75rem; background: var(--glass); border: 1px solid var(--lamp); border-radius: 0.6rem; padding: 0.5rem 0.8rem; width: fit-content; }
+.zen-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.bar, .widget { transition: opacity 0.6s, visibility 0.6s; }
+.legal { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+.legal pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mute); }
+
+@media (max-width: 767px) {
+  .room { overflow: visible; padding-bottom: 5rem; }
+  .widget { position: static; width: auto; margin: 0 0.75rem 0.75rem; }
+  .widget-bar { cursor: default; touch-action: auto; }
+  .widget-body { max-height: none; }
+  .group { border-radius: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
