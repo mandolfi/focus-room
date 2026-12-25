@@ -1,4 +1,4 @@
-export type WidgetId = 'timer' | 'mixer' | 'parking'
+export type WidgetId = 'timer' | 'mixer' | 'parking' | 'calculator'
 export interface Box { x: number; y: number; open: boolean }
 export type Layout = Record<WidgetId, Box>
 interface Size { w: number; h: number }
@@ -12,14 +12,16 @@ export const clamp = (box: Box, size: Size, view: Size): Box => ({
 })
 
 export const DEFAULT_LAYOUT: Layout = {
-  timer: { x: 32, y: 96, open: true },
-  mixer: { x: 420, y: 96, open: true },
-  parking: { x: 800, y: 96, open: true },
+  timer: { x: 32, y: 144, open: true },
+  mixer: { x: 420, y: 144, open: true },
+  parking: { x: 800, y: 144, open: true },
+  calculator: { x: 800, y: 370, open: false },
 }
 
-export const isLayout = (v: unknown): v is Layout =>
+/** Accetta anche disposizioni salvate prima che esistessero i widget più recenti. */
+export const isLayout = (v: unknown): v is Partial<Layout> =>
   typeof v === 'object' && v !== null &&
-  (['timer', 'mixer', 'parking'] as const).every((id) => {
-    const box = (v as Layout)[id]
-    return Number.isFinite(box?.x) && Number.isFinite(box?.y) && typeof box.open === 'boolean'
+  (Object.keys(DEFAULT_LAYOUT) as WidgetId[]).every((id) => {
+    const box = (v as Partial<Layout>)[id]
+    return box === undefined || (Number.isFinite(box?.x) && Number.isFinite(box?.y) && typeof box.open === 'boolean')
   })

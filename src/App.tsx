@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Widget } from './components/Widget'
 import { isMix, type Mix } from './domain/audio'
 import { DEFAULT_LAYOUT, isLayout, type Box, type Layout, type WidgetId } from './domain/layout'
+import { isEmpty, isNotes, MAX_NOTES, newNote, type Note } from './domain/notes'
 import { ROOMS } from './domain/rooms'
 import { clock } from './domain/clock'
 import { load, onSaveError, save, watch } from './domain/storage'
@@ -10,19 +11,22 @@ import { useMixer } from './hooks/useMixer'
 import { usePomodoro } from './hooks/usePomodoro'
 import { detectLang, t, type Lang } from './i18n/t'
 import { Capture, Parking } from './widgets/Parking'
+import { Calculator } from './widgets/Calculator'
+import { Sketch } from './widgets/Sketch'
 import { Mixer } from './widgets/Mixer'
 import { Timer } from './widgets/Timer'
 
 const isString = (v: unknown): v is string => typeof v === 'string'
 const isLang = (v: unknown): v is Lang => v === 'it' || v === 'en'
-const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking']
+const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking', 'calculator']
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => load('lang', detectLang(navigator.language), isLang))
   const [roomId, setRoomId] = useState(() => load('room', ROOMS[0].id, isString))
   const room = ROOMS.find((r) => r.id === roomId) ?? ROOMS[0]
   const [mix, setMix] = useState<Mix>(() => load('mix', room.mix, isMix))
-  const [layout, setLayout] = useState<Layout>(() => load('layout', DEFAULT_LAYOUT, isLayout))
+  const [layout, setLayout] = useState<Layout>(() => ({ ...DEFAULT_LAYOUT, ...load('layout', {}, isLayout) }))
+  const [notes, setNotes] = useState(() => load('notes', [], isNotes))
   const [thoughts, setThoughts] = useState(() => load('parking', [], isThoughts))
   const [canSave, setCanSave] = useState(() => save('probe', 1))
   // Prima degli effetti che salvano, così nessun errore va perso.
@@ -51,7 +55,8 @@ export default function App() {
       watch('lang', isLang, setLang),
       watch('room', isString, setRoomId),
       watch('mix', isMix, setMix),
-      watch('layout', isLayout, setLayout),
+      watch('layout', isLayout, (l) => setLayout({ ...DEFAULT_LAYOUT, ...l })),
+      watch('notes', isNotes, setNotes),
       watch('parking', isThoughts, setThoughts),
     ]
     return () => stop.forEach((off) => off())
@@ -61,8 +66,14 @@ export default function App() {
   useEffect(() => { save('mix', mix) }, [mix])
   useEffect(() => { save('layout', layout) }, [layout])
   useEffect(() => { save('parking', thoughts) }, [thoughts])
+  useEffect(() => { save('notes', notes) }, [notes])
   const setBox = (id: WidgetId, box: Partial<Box>) => setLayout((l) => ({ ...l, [id]: { ...l[id], ...box } }))
+  const editNote = (id: string, patch: Partial<Note>) => setNotes((list) => list.map((n) => (n.id === id ? { ...n, ...patch } : n)))
+  const removeNote = (note: Note) => {
+    if (isEmpty(note) || window.confirm(t(lang, 'deleteNote'))) setNotes((list) => list.filter((n) => n.id !== note.id))
+  }
   const content = {
+    calculator: <Calculator />,
     timer: <Timer lang={lang} pomodoro={pomodoro} />,
     mixer: <Mixer lang={lang} mix={mix} mixer={mixer} />,
     parking: <Parking lang={lang} items={thoughts} onChange={setThoughts} />,
@@ -84,6 +95,11 @@ export default function App() {
               {t(lang, id)}
             </button>
           ))}
+          {(['text', 'draw'] as const).map((kind) => (
+            <button key={kind} type="button" disabled={notes.length >= MAX_NOTES} onClick={() => setNotes((list) => [...list, newNote(kind, list.length)])}>
+              {t(lang, kind === 'text' ? 'addNote' : 'addDrawing')}
+            </button>
+          ))}
           <button type="button" onClick={() => setLang(lang === 'it' ? 'en' : 'it')}>{lang === 'it' ? 'EN' : 'IT'}</button>
           <a href="/legal">{t(lang, 'legal')}</a>
         </div>
@@ -96,6 +112,18 @@ export default function App() {
           className={zen && id !== 'timer' ? 'zen-hidden' : ''}
           onMove={(x, y) => setBox(id, { x, y })} onClose={id === 'timer' && active ? undefined : () => setBox(id, { open: false })}>
           {content[id]}
+        </Widget>
+      ))}
+
+      {notes.map((note) => (
+        <Widget key={note.id} id={note.id} title={t(lang, 'note')} closeLabel={t(lang, 'close')} box={{ x: note.x, y: note.y, open: true }}
+          className={`note ${zen ? 'zen-hidden' : ''}`} onMove={(x, y) => editNote(note.id, { x, y })} onClose={() => removeNote(note)}>
+          {note.kind === 'text' ? (
+            <textarea value={note.text} maxLength={500} aria-label={t(lang, 'note')} placeholder={t(lang, 'notePlaceholder')}
+              onChange={(e) => editNote(note.id, { text: e.target.value })} />
+          ) : (
+            <Sketch lang={lang} strokes={note.strokes} onChange={(strokes) => editNote(note.id, { strokes })} />
+          )}
         </Widget>
       ))}
 

@@ -1,8 +1,8 @@
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
-import { clamp, type Box, type WidgetId } from '../domain/layout'
+import { clamp, type Box } from '../domain/layout'
 
 interface Props {
-  id: WidgetId
+  id: string
   title: string
   closeLabel: string
   box: Box
