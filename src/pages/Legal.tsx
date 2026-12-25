@@ -5,15 +5,21 @@ import { detectLang, t, type Lang } from '../i18n/t'
 const PRIVACY = {
   it: [
     'Focus Room non ha account, non usa cookie per i tuoi dati e non ha statistiche di tracciamento.',
-    'Stanza, impostazioni, timer e pensieri parcheggiati restano nel tuo browser (localStorage). Per cancellarli, cancella i dati del sito.',
+    'Stanza, impostazioni, timer, pensieri parcheggiati e i link di YouTube e radio che usi restano nel tuo browser (localStorage). Per cancellarli, cancella i dati del sito.',
+    'YouTube è un servizio di Google. Il player (da youtube-nocookie.com) viene caricato solo quando premi «Carica»: da quel momento il tuo browser si collega a Google, che riceve dati come il tuo indirizzo IP e può usare cookie o memoria del browser, soprattutto se avvii il video. La modalità youtube-nocookie li riduce, non li elimina.',
+    'La radio si collega, solo quando premi «Suona», direttamente all’indirizzo che hai incollato: chi gestisce quel server riceve il tuo indirizzo IP e gli altri dati tecnici della richiesta, secondo le proprie regole.',
     'Il sito è ospitato da Vercel, che riceve i dati tecnici di ogni richiesta (per esempio l’indirizzo IP).',
   ],
   en: [
     'Focus Room has no accounts, uses no cookies for your data and runs no tracking analytics.',
-    'Room, settings, timer and parked thoughts stay in your browser (localStorage). Clear the site data to delete them.',
+    'Room, settings, timer, parked thoughts and the YouTube and radio links you use stay in your browser (localStorage). Clear the site data to delete them.',
+    'YouTube is a Google service. The player (from youtube-nocookie.com) is loaded only when you press “Load”: from then on your browser connects to Google, which receives data such as your IP address and may use cookies or browser storage, especially if you play the video. The youtube-nocookie mode reduces this, it does not remove it.',
+    'The radio connects, only when you press “Play”, straight to the address you pasted: whoever runs that server receives your IP address and the other technical data of the request, under their own rules.',
     'The site is hosted by Vercel, which receives the technical data of each request (such as your IP address).',
   ],
 }
+
+const GOOGLE = { it: 'Informativa sulla privacy di Google', en: 'Google Privacy Policy' }
 
 export function Legal() {
   const lang = load('lang', detectLang(navigator.language), (v): v is Lang => v === 'it' || v === 'en')
@@ -22,6 +28,7 @@ export function Legal() {
       <a href="/">{t(lang, 'back')}</a>
       <h1>{t(lang, 'legal')}</h1>
       {PRIVACY[lang].map((p) => <p key={p}>{p}</p>)}
+      <p><a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{GOOGLE[lang]}</a></p>
       <pre>{credits}</pre>
     </main>
   )

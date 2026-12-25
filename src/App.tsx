@@ -22,11 +22,13 @@ import { Shelf } from './widgets/Shelf'
 import { Calculator } from './widgets/Calculator'
 import { Sketch } from './widgets/Sketch'
 import { Mixer } from './widgets/Mixer'
+import { Radio } from './widgets/Radio'
+import { YouTube } from './widgets/YouTube'
 import { Timer } from './widgets/Timer'
 
 const isString = (v: unknown): v is string => typeof v === 'string'
 const isLang = (v: unknown): v is Lang => v === 'it' || v === 'en'
-const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking', 'calculator', 'alarms', 'diary']
+const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking', 'calculator', 'alarms', 'diary', 'youtube', 'radio']
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => load('lang', detectLang(navigator.language), isLang))
@@ -105,6 +107,8 @@ export default function App() {
   }
   const content = {
     diary: <Diary lang={lang} log={log} />,
+    youtube: <YouTube lang={lang} />,
+    radio: <Radio lang={lang} />,
     calculator: <Calculator />,
     alarms: <Alarms lang={lang} alarms={alarms} onChange={setAlarms} />,
     timer: <Timer lang={lang} pomodoro={pomodoro} />,
