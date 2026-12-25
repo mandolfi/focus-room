@@ -124,7 +124,11 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--lamp); }
 .media p { margin: 0; color: var(--lamp); font-size: 0.85rem; }
 /* YouTube chiede un player di almeno 200x200: il widget è più largo degli altri. */
 #widget-youtube { width: 24rem; }
-.media iframe { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; }
+.media iframe { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; }
+.media iframe.shown { position: static; width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 200px; opacity: 1; pointer-events: auto; }
+.media .controls, .stations { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.stations button { font-size: 0.85rem; }
+.stations button[aria-pressed="true"] { border-color: var(--lamp); color: var(--lamp); }
 
 .dock { position: fixed; bottom: 1rem; left: 50%; translate: -50%; width: min(28rem, calc(100% - 2rem)); display: flex; gap: 0.5rem; background: var(--glass); backdrop-filter: blur(14px); border-radius: 999px; padding: 0.35rem; }
 .capture { flex: 1; }
@@ -133,7 +137,7 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--lamp); }
 .alert { margin: 0 0.75rem; background: var(--glass); border: 1px solid var(--lamp); border-radius: 0.6rem; padding: 0.5rem 0.8rem; width: fit-content; }
 .zen-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 /* Un video caricato non si nasconde mai (lo chiede YouTube): in zen si attenua soltanto. */
-.widget.zen-hidden:has(iframe) { opacity: 0.55; visibility: visible; pointer-events: auto; }
+.widget.zen-hidden:has(iframe.shown) { opacity: 0.55; visibility: visible; pointer-events: auto; }
 .bar, .widget { transition: opacity 0.6s, visibility 0.6s; }
 .legal { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
 .legal pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mute); }

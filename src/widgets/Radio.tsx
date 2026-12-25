@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { loudness } from '../domain/audio'
 import { streamUrl } from '../domain/media'
+import { COUNTRIES, fetchStations, guessCountry, isCountry, type Country, type Station } from '../domain/stations'
 import { load, save } from '../domain/storage'
 import { t, type Lang } from '../i18n/t'
 
@@ -21,6 +22,19 @@ export function Radio({ lang }: { lang: Lang }) {
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState<'radioInvalid' | 'radioFailed' | null>(null)
   const player = useRef<HTMLAudioElement | null>(null)
+  const [country, setCountry] = useState<Country>(() => load('radioCountry', guessCountry(), isCountry))
+  const [found, setFound] = useState<{ country: Country; stations: Station[] } | null>(null)
+  const stations = found?.country === country ? found.stations : null
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchStations(country, controller.signal).then(
+      (list) => setFound({ country, stations: list }),
+      () => { if (!controller.signal.aborted) setFound({ country, stations: [] }) },
+    )
+    return () => controller.abort()
+  }, [country])
+  const regions = new Intl.DisplayNames([lang], { type: 'region' })
 
   const stop = () => {
     release(player.current)
@@ -29,10 +43,9 @@ export function Radio({ lang }: { lang: Lang }) {
   }
   useEffect(() => () => { release(player.current); player.current = null }, [])
 
-  const play = (e: FormEvent) => {
-    e.preventDefault()
-    if (playing) return stop()
-    const url = streamUrl(address)
+  const start = (text: string) => {
+    stop()
+    const url = streamUrl(text)
     setError(url ? null : 'radioInvalid')
     if (!url) return
     const audio = new Audio(url)
@@ -50,6 +63,12 @@ export function Radio({ lang }: { lang: Lang }) {
     audio.play()?.catch(fail)
   }
 
+  const play = (e: FormEvent) => {
+    e.preventDefault()
+    if (playing) stop()
+    else start(address)
+  }
+
   const changeVolume = (v: number) => {
     setVolume(v)
     save('radioVolume', v)
@@ -58,6 +77,20 @@ export function Radio({ lang }: { lang: Lang }) {
 
   return (
     <div className="media">
+      <label className="channel">
+        {t(lang, 'country')}
+        <select value={country} onChange={(e) => { const next = e.target.value as Country; setCountry(next); save('radioCountry', next) }}>
+          {COUNTRIES.map((c) => <option key={c} value={c}>{regions.of(c)}</option>)}
+        </select>
+      </label>
+      {stations === null && <p>{t(lang, 'stationsLoading')}</p>}
+      {stations?.length === 0 && <p>{t(lang, 'stationsFailed')}</p>}
+      <div className="stations">
+        {stations?.map((s) => (
+          <button key={s.url} type="button" aria-pressed={playing && address === s.url}
+            onClick={() => { setAddress(s.url); start(s.url) }}>{s.name}</button>
+        ))}
+      </div>
       <form noValidate onSubmit={play}>
         <input type="text" inputMode="url" value={address} aria-label={t(lang, 'radioLink')} placeholder={t(lang, 'radioLink')}
           onChange={(e) => { setAddress(e.target.value); setError(null); stop() }} />
