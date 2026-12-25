@@ -4,6 +4,10 @@ export const CHANNELS = [...MUSIC, ...NOISES]
 export type ChannelId = (typeof CHANNELS)[number]
 export type Mix = Partial<Record<ChannelId, number>>
 
+/** Dalla posizione della barra (0-1) al volume vero: massimo un quarto, con curva quadratica
+    perché l'orecchio distingue di più i cambiamenti a volume basso. */
+export const loudness = (position: number) => 0.25 * position * position
+
 export const isMix = (v: unknown): v is Mix =>
   typeof v === 'object' && v !== null && !Array.isArray(v) &&
   Object.entries(v).every(([k, n]) => (CHANNELS as string[]).includes(k) && typeof n === 'number' && n >= 0 && n <= 1)

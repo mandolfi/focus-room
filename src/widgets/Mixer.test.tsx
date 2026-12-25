@@ -31,6 +31,16 @@ it('non suona finché non si preme, poi solo i canali con volume', async () => {
   await press('Suona')
   expect(played.sort()).toEqual(['/audio/piano.mp3', '/audio/rain.mp3'])
 })
+it('il massimo è contenuto e la parte bassa della barra è graduale', async () => {
+  render(<Harness />)
+  await press('Suona')
+  const piano = audios.find((a) => a.getAttribute('src') === '/audio/piano.mp3')!
+  const set = (v: string) => fireEvent.change(screen.getByLabelText('Piano'), { target: { value: v } })
+  set('1')
+  expect(piano.volume).toBeCloseTo(0.25)
+  set('0.5')
+  expect(piano.volume).toBeCloseTo(0.0625)
+})
 it('un file che non carica si segnala e gli altri continuano', async () => {
   render(<Harness />)
   await press('Suona')

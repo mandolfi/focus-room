@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CHANNELS, type ChannelId, type Mix } from '../domain/audio'
+import { CHANNELS, loudness, type ChannelId, type Mix } from '../domain/audio'
 
 export function useMixer(mix: Mix, onChange: (mix: Mix) => void) {
   const [playing, setPlaying] = useState(false)
@@ -22,7 +22,7 @@ export function useMixer(mix: Mix, onChange: (mix: Mix) => void) {
         audio.addEventListener('error', () => fail(id))
         players.current.set(id, audio)
       }
-      audio.volume = volume
+      audio.volume = loudness(volume)
       if (fresh || audio.paused) audio.play()?.catch((e: Error) => { if (e.name === 'NotSupportedError') fail(id) })
     }
   }, [mix, playing])
