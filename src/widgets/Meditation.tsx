@@ -18,6 +18,12 @@ export function Meditation({ lang, onClose }: { lang: Lang; onClose: () => void 
     return () => clearInterval(id)
   }, [run])
 
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [onClose])
+
   const elapsed = run ? (now - run.start) / 1000 : 0
   useEffect(() => { if (run && elapsed >= run.minutes * 60) onClose() }, [run, elapsed, onClose])
 
@@ -27,7 +33,7 @@ export function Meditation({ lang, onClose }: { lang: Lang; onClose: () => void 
   const phrase = mantra && step % 2 === 1 ? mantra : t(lang, PHRASES[(mantra ? step / 2 : step) % PHRASES.length | 0])
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t(lang, 'meditate')} className="meditation" onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
+    <div role="dialog" aria-modal="true" aria-label={t(lang, 'meditate')} className="meditation">
       {run ? (
         <>
           <div className={`breath ${inhale ? 'in' : 'out'}`}><span>{t(lang, inhale ? 'inhale' : 'exhale')}</span></div>

@@ -10,7 +10,8 @@ export function unlock() {
 
 export function beep() {
   unlock()
-  if (!ctx) return
+  // Se è ancora bloccato, i bip finirebbero in coda e suonerebbero tutti insieme allo sblocco.
+  if (!ctx || ctx.state !== 'running') return
   const gain = ctx.createGain()
   gain.gain.setValueAtTime(0.15, ctx.currentTime)
   gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2)
