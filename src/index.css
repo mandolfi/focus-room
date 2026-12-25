@@ -103,8 +103,16 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--lamp); }
 @keyframes fanl { 50% { transform: rotate(-20deg); } }
 @keyframes fanr { 50% { transform: rotate(20deg); } }
 @keyframes stretch { 50% { transform: scaleY(1.08); } }
-.meditation { position: fixed; z-index: 4; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; background: rgb(10 12 16 / 0.92); text-align: center; overflow: auto; }
-.meditation .setup { display: grid; gap: 0.75rem; width: min(26rem, 100%); }
+.meditation { position: fixed; z-index: 4; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1.5rem; padding: 1rem; background: rgb(10 12 16 / 0.97); text-align: center; overflow: auto; }
+.meditation .setup { display: grid; gap: 0.75rem; width: min(38rem, 100%); }
+.techniques { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; }
+.techniques button { display: grid; gap: 0.2rem; border-radius: 0.8rem; text-align: left; align-content: start; }
+.techniques button[aria-pressed="true"] { border-color: var(--lamp); background: rgb(242 182 97 / 0.18); }
+.techniques small { opacity: 0.75; }
+.mantras { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+.mantras button { font-size: 0.85rem; }
+.phrase { animation: appear 1.2s ease-out; }
+@keyframes appear { from { opacity: 0; } }
 .meditation .row { flex-wrap: wrap; }
 .breath { width: 14rem; height: 14rem; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--lamp); background: rgb(242 182 97 / 0.15); font-size: 1.3rem; transform: scale(0.75); }
 .breath.in { transform: scale(1.25); transition: transform 4s ease-in-out; }
