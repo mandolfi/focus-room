@@ -38,6 +38,12 @@ it('un file che non carica si segnala e gli altri continuano', async () => {
   expect(screen.getByText('non disponibile')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Ferma' })).toBeTruthy()
 })
+it('musiche e suoni sono in due gruppi', () => {
+  render(<Harness />)
+  const inside = (name: string) => [...screen.getByRole('group', { name }).querySelectorAll('input')].map((i) => i.id.slice(4))
+  expect(inside('Musica')).toEqual(['piano', 'jazz', 'flute', 'koto'])
+  expect(inside('Suoni')).toEqual(['beach', 'rain', 'wind', 'river', 'bar'])
+})
 it('cambiare volume comunica il nuovo mix', () => {
   render(<Harness />)
   fireEvent.change(screen.getByLabelText('Jazz'), { target: { value: '0.3' } })

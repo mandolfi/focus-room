@@ -14,17 +14,25 @@
 
 Shippori Mincho (SIL Open Font License 1.1), dal pacchetto `@fontsource/shippori-mincho`.
 
-## Audio (CC0, da OpenGameArt)
+## Musiche
 
-File ritagliati, normalizzati e convertiti in MP3.
+| File | Brano e autore | Licenza |
+|---|---|---|
+| piano.mp3 | "Gymnopedie No. 1" (Satie), eseguita da Kevin MacLeod, incompetech.com | CC BY 4.0 |
+| jazz.mp3 | "Cool Vibes", Kevin MacLeod, incompetech.com | CC BY 4.0 |
+| koto.mp3 | "Ripples", Kevin MacLeod, incompetech.com | CC BY 4.0 |
+| flute.mp3 | "Todd Barton Shakuhachi Ro Reel", makenoisemusic, freesound.org/s/470651 | CC0 |
 
-| File | Fonte |
-|---|---|
-| piano.mp3 | opengameart.org/content/snowfall |
-| jazz.mp3 | opengameart.org/content/jazzy-blues |
-| flute.mp3 | opengameart.org/content/underwater-theme |
-| koto.mp3 | opengameart.org/content/hot-springs-town |
-| beach.mp3 | opengameart.org/content/sea-and-river-wave-sounds |
-| rain.mp3 | opengameart.org/content/rain-loopable |
-| wind.mp3 | opengameart.org/content/wind1 |
-| river.mp3 | opengameart.org/content/park-ambiences |
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+## Suoni (CC0, da freesound.org)
+
+| File | Registrazione | Fonte |
+|---|---|---|
+| beach.mp3 | Beach Waves 04, DylanTheFish | freesound.org/s/463250 |
+| rain.mp3 | Gentle suburb rain, moriendi16 | freesound.org/s/397636 |
+| wind.mp3 | Wind in the trees | freesound.org/s/150174 |
+| river.mp3 | Stream, flowing and bubbling, RealSquink | freesound.org/s/826443 |
+| bar.mp3 | General Chatter In Bar, squareal | freesound.org/s/237398 |
+
+File ritagliati, regolati nel volume e convertiti in MP3; i suoni d'ambiente sfumano la fine nell'inizio.

@@ -1,5 +1,5 @@
 export const MUSIC = ['piano', 'jazz', 'flute', 'koto'] as const
-export const NOISES = ['beach', 'rain', 'wind', 'river'] as const
+export const NOISES = ['beach', 'rain', 'wind', 'river', 'bar'] as const
 export const CHANNELS = [...MUSIC, ...NOISES]
 export type ChannelId = (typeof CHANNELS)[number]
 export type Mix = Partial<Record<ChannelId, number>>
