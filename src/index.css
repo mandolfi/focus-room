@@ -79,7 +79,7 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--lamp); }
 @keyframes sway { 50% { transform: rotate(8deg); } }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
 @keyframes drive { 50% { transform: translateX(5px); } }
-.reward { position: fixed; z-index: 3; bottom: 9rem; left: 50%; translate: -50%; margin: 0; background: var(--lamp); color: #221a0e; font-weight: 600; border-radius: 999px; padding: 0.5rem 1.1rem; white-space: nowrap; }
+.reward { position: fixed; z-index: 3; top: 45%; left: 50%; translate: -50%; margin: 0; background: var(--lamp); color: #221a0e; font-weight: 600; border-radius: 999px; padding: 0.5rem 1.1rem; white-space: nowrap; }
 .reward:empty { display: none; }
 .exercise { position: fixed; z-index: 1; right: 1rem; bottom: 5rem; width: min(24rem, calc(100% - 2rem)); display: flex; gap: 0.9rem; background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; }
 .exercise svg { width: 5rem; flex: none; fill: var(--lamp); stroke: var(--lamp); stroke-width: 3; stroke-linecap: round; }
