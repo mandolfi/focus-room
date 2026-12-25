@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import * as p from '../domain/pomodoro'
 import { load, save, watch } from '../domain/storage'
 import { askToNotify, beep, notify, unlock } from '../sound'
@@ -20,10 +20,13 @@ const initial = (): Saved => {
   return { timer: saved.timer, durations: p.sanitize(saved.durations) }
 }
 
-export function usePomodoro() {
+export function usePomodoro(onWorkDone: (s: p.Completed) => void = () => {}) {
   const [state, setState] = useState(initial)
   const [now, setNow] = useState(() => Date.now())
   const { timer, durations } = state
+  // Sempre l'ultima versione: chi ascolta usa dati cambiati dopo l'avvio del timer.
+  const workDone = useRef(onWorkDone)
+  useEffect(() => { workDone.current = onWorkDone })
 
   useEffect(() => { save('pomodoro', state) }, [state])
   useEffect(() => watch('pomodoro', isSaved, (s) => { setNow(Date.now()); setState(s) }), [])
@@ -42,6 +45,7 @@ export function usePomodoro() {
       if (!result.completed) return
       setState({ timer: result.timer, durations })
       beep()
+      if (result.completed.phase === 'work') workDone.current(result.completed)
       notify(result.completed.goal || '⏱')
     }
     const id = setInterval(check, 500)

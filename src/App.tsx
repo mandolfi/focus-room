@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Widget } from './components/Widget'
 import { isAlarms } from './domain/alarms'
 import { isMix, type Mix } from './domain/audio'
 import { DEFAULT_LAYOUT, isLayout, type Box, type Layout, type WidgetId } from './domain/layout'
 import { isEmpty, isNotes, MAX_NOTES, newNote, type Note } from './domain/notes'
+import { addSession, isSessions, stats, unlocked } from './domain/progress'
+import { prizeKind } from './domain/prizes'
 import { ROOMS } from './domain/rooms'
 import { clock } from './domain/clock'
 import { load, onSaveError, save, watch } from './domain/storage'
@@ -13,6 +15,10 @@ import { usePomodoro } from './hooks/usePomodoro'
 import { detectLang, t, type Lang } from './i18n/t'
 import { Capture, Parking } from './widgets/Parking'
 import { Alarms, Ringing } from './widgets/Alarms'
+import { Diary } from './widgets/Diary'
+import { Exercises } from './widgets/Exercises'
+import { Meditation } from './widgets/Meditation'
+import { Shelf } from './widgets/Shelf'
 import { Calculator } from './widgets/Calculator'
 import { Sketch } from './widgets/Sketch'
 import { Mixer } from './widgets/Mixer'
@@ -20,7 +26,7 @@ import { Timer } from './widgets/Timer'
 
 const isString = (v: unknown): v is string => typeof v === 'string'
 const isLang = (v: unknown): v is Lang => v === 'it' || v === 'en'
-const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking', 'calculator', 'alarms']
+const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking', 'calculator', 'alarms', 'diary']
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => load('lang', detectLang(navigator.language), isLang))
@@ -35,7 +41,19 @@ export default function App() {
   // Prima degli effetti che salvano, così nessun errore va perso.
   useEffect(() => onSaveError(() => setCanSave(false)), [])
   const [showAll, setShowAll] = useState(false)
-  const pomodoro = usePomodoro()
+  const [log, setLog] = useState(() => load('sessions', [], isSessions))
+  const [reward, setReward] = useState('')
+  const [meditating, setMeditating] = useState(false)
+  const closeMeditation = useCallback(() => setMeditating(false), [])
+  const [skippedBreak, setSkippedBreak] = useState(false)
+  const pomodoro = usePomodoro(({ at, minutes, goal }) => {
+    const next = addSession(log, { at, minutes, goal })
+    if (next === log) return
+    setLog(next)
+    const before = unlocked(stats(log, at).xp)
+    const after = unlocked(stats(next, at).xp)
+    setReward(`+${minutes} XP` + (after > before ? ` · ${t(lang, 'newPrize')} ${t(lang, prizeKind(after - 1))}` : ''))
+  })
   const mixer = useMixer(mix, setMix)
 
   const { phase, status } = pomodoro.timer
@@ -50,6 +68,7 @@ export default function App() {
   const [seenPhase, setSeenPhase] = useState<typeof phase>('work')
   if (phase !== seenPhase) {
     setSeenPhase(phase)
+    setSkippedBreak(false)
     if (phase !== 'work') setLayout((l) => ({ ...l, timer: { ...l.timer, open: true }, parking: { ...l.parking, open: true } }))
   }
 
@@ -61,6 +80,7 @@ export default function App() {
       watch('layout', isLayout, (l) => setLayout({ ...DEFAULT_LAYOUT, ...l })),
       watch('notes', isNotes, setNotes),
       watch('alarms', isAlarms, setAlarms),
+      watch('sessions', isSessions, setLog),
       watch('parking', isThoughts, setThoughts),
     ]
     return () => stop.forEach((off) => off())
@@ -72,12 +92,19 @@ export default function App() {
   useEffect(() => { save('parking', thoughts) }, [thoughts])
   useEffect(() => { save('notes', notes) }, [notes])
   useEffect(() => { save('alarms', alarms) }, [alarms])
+  useEffect(() => { save('sessions', log) }, [log])
+  useEffect(() => {
+    if (!reward) return
+    const id = setTimeout(() => setReward(''), 8000)
+    return () => clearTimeout(id)
+  }, [reward])
   const setBox = (id: WidgetId, box: Partial<Box>) => setLayout((l) => ({ ...l, [id]: { ...l[id], ...box } }))
   const editNote = (id: string, patch: Partial<Note>) => setNotes((list) => list.map((n) => (n.id === id ? { ...n, ...patch } : n)))
   const removeNote = (note: Note) => {
     if (isEmpty(note) || window.confirm(t(lang, 'deleteNote'))) setNotes((list) => list.filter((n) => n.id !== note.id))
   }
   const content = {
+    diary: <Diary lang={lang} log={log} />,
     calculator: <Calculator />,
     alarms: <Alarms lang={lang} alarms={alarms} onChange={setAlarms} />,
     timer: <Timer lang={lang} pomodoro={pomodoro} />,
@@ -106,6 +133,7 @@ export default function App() {
               {t(lang, kind === 'text' ? 'addNote' : 'addDrawing')}
             </button>
           ))}
+          <button type="button" onClick={() => setMeditating(true)}>{t(lang, 'meditate')}</button>
           <button type="button" onClick={() => setLang(lang === 'it' ? 'en' : 'it')}>{lang === 'it' ? 'EN' : 'IT'}</button>
           <a href="/legal">{t(lang, 'legal')}</a>
         </div>
@@ -132,6 +160,11 @@ export default function App() {
           )}
         </Widget>
       ))}
+
+      <Shelf lang={lang} count={unlocked(stats(log, 0).xp)} still={working} className={zen ? 'zen-hidden' : ''} />
+      {phase !== 'work' && !skippedBreak && <Exercises lang={lang} onSkip={() => setSkippedBreak(true)} />}
+      <p role="status" className="reward">{reward}</p>
+      {meditating && <Meditation lang={lang} onClose={closeMeditation} />}
 
       <Ringing lang={lang} alarms={alarms} onChange={setAlarms} />
 
