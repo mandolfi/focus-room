@@ -114,7 +114,7 @@ export const it = {
   previousTrack: 'Brano precedente',
   nextTrack: 'Brano successivo',
   showVideo: 'Mostra il video',
-  youtubeBlocked: 'Chi ha pubblicato questo video non permette di ascoltarlo fuori da YouTube.',
+  youtubeBlocked: 'YouTube non lo fa ascoltare qui: la lista è privata o non esiste, oppure il video non si può riprodurre fuori da YouTube.',
   volume: 'Volume',
   back: 'Torna alla stanza',
 }

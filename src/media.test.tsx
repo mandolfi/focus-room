@@ -196,7 +196,7 @@ it('YouTube: in una lista un video bloccato viene saltato e spiegato', () => {
   say('https://evil.example')
   expect(screen.queryByRole('alert')).toBeNull()
   say('https://www.youtube-nocookie.com')
-  expect(screen.getByRole('alert').textContent).toContain('non permette')
+  expect(screen.getByRole('alert').textContent).toContain('privata')
   expect(JSON.parse(send.mock.lastCall![0] as string).func).toBe('nextVideo')
   expect(screen.getByRole('button', { name: 'Brano successivo' })).toBeTruthy()
 })

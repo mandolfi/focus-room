@@ -116,7 +116,7 @@ export const en: Record<keyof typeof it, string> = {
   previousTrack: 'Previous track',
   nextTrack: 'Next track',
   showVideo: 'Show video',
-  youtubeBlocked: 'The owner of this video does not allow playing it outside YouTube.',
+  youtubeBlocked: 'YouTube will not play this here: the playlist is private or missing, or the video cannot be played outside YouTube.',
   volume: 'Volume',
   back: 'Back to the room',
 }
