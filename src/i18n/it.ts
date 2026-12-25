@@ -8,6 +8,8 @@ export const it = {
   nextGoal: 'Dopo',
   timer: 'Pomodoro',
   mixer: 'Audio',
+  newThoughtPlaceholder: 'Scrivi qui e premi Invio',
+  newThought: 'Nuovo pensiero',
   parking: 'Parcheggio distrazioni',
   goalLabel: 'Una cosa sola',
   goalPlaceholder: 'Su cosa ti concentri?',

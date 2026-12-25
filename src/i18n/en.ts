@@ -10,6 +10,8 @@ export const en: Record<keyof typeof it, string> = {
   nextGoal: 'Next',
   timer: 'Pomodoro',
   mixer: 'Sound',
+  newThoughtPlaceholder: 'Type here and press Enter',
+  newThought: 'New thought',
   parking: 'Distraction parking',
   goalLabel: 'Just one thing',
   goalPlaceholder: 'What are you focusing on?',
