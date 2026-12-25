@@ -1,0 +1,25 @@
+export type WidgetId = 'timer' | 'mixer' | 'parking'
+export interface Box { x: number; y: number; open: boolean }
+export type Layout = Record<WidgetId, Box>
+interface Size { w: number; h: number }
+
+const within = (n: number, max: number) => Math.min(Math.max(n, 0), Math.max(max, 0))
+
+export const clamp = (box: Box, size: Size, view: Size): Box => ({
+  ...box,
+  x: within(box.x, view.w - size.w),
+  y: within(box.y, view.h - size.h),
+})
+
+export const DEFAULT_LAYOUT: Layout = {
+  timer: { x: 32, y: 96, open: true },
+  mixer: { x: 420, y: 96, open: true },
+  parking: { x: 800, y: 96, open: true },
+}
+
+export const isLayout = (v: unknown): v is Layout =>
+  typeof v === 'object' && v !== null &&
+  (['timer', 'mixer', 'parking'] as const).every((id) => {
+    const box = (v as Layout)[id]
+    return Number.isFinite(box?.x) && Number.isFinite(box?.y) && typeof box.open === 'boolean'
+  })
