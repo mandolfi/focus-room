@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Widget } from './components/Widget'
+import { isAlarms } from './domain/alarms'
 import { isMix, type Mix } from './domain/audio'
 import { DEFAULT_LAYOUT, isLayout, type Box, type Layout, type WidgetId } from './domain/layout'
 import { isEmpty, isNotes, MAX_NOTES, newNote, type Note } from './domain/notes'
@@ -11,6 +12,7 @@ import { useMixer } from './hooks/useMixer'
 import { usePomodoro } from './hooks/usePomodoro'
 import { detectLang, t, type Lang } from './i18n/t'
 import { Capture, Parking } from './widgets/Parking'
+import { Alarms, Ringing } from './widgets/Alarms'
 import { Calculator } from './widgets/Calculator'
 import { Sketch } from './widgets/Sketch'
 import { Mixer } from './widgets/Mixer'
@@ -18,7 +20,7 @@ import { Timer } from './widgets/Timer'
 
 const isString = (v: unknown): v is string => typeof v === 'string'
 const isLang = (v: unknown): v is Lang => v === 'it' || v === 'en'
-const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking', 'calculator']
+const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking', 'calculator', 'alarms']
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => load('lang', detectLang(navigator.language), isLang))
@@ -26,6 +28,7 @@ export default function App() {
   const room = ROOMS.find((r) => r.id === roomId) ?? ROOMS[0]
   const [mix, setMix] = useState<Mix>(() => load('mix', room.mix, isMix))
   const [layout, setLayout] = useState<Layout>(() => ({ ...DEFAULT_LAYOUT, ...load('layout', {}, isLayout) }))
+  const [alarms, setAlarms] = useState(() => load('alarms', [], isAlarms))
   const [notes, setNotes] = useState(() => load('notes', [], isNotes))
   const [thoughts, setThoughts] = useState(() => load('parking', [], isThoughts))
   const [canSave, setCanSave] = useState(() => save('probe', 1))
@@ -57,6 +60,7 @@ export default function App() {
       watch('mix', isMix, setMix),
       watch('layout', isLayout, (l) => setLayout({ ...DEFAULT_LAYOUT, ...l })),
       watch('notes', isNotes, setNotes),
+      watch('alarms', isAlarms, setAlarms),
       watch('parking', isThoughts, setThoughts),
     ]
     return () => stop.forEach((off) => off())
@@ -67,6 +71,7 @@ export default function App() {
   useEffect(() => { save('layout', layout) }, [layout])
   useEffect(() => { save('parking', thoughts) }, [thoughts])
   useEffect(() => { save('notes', notes) }, [notes])
+  useEffect(() => { save('alarms', alarms) }, [alarms])
   const setBox = (id: WidgetId, box: Partial<Box>) => setLayout((l) => ({ ...l, [id]: { ...l[id], ...box } }))
   const editNote = (id: string, patch: Partial<Note>) => setNotes((list) => list.map((n) => (n.id === id ? { ...n, ...patch } : n)))
   const removeNote = (note: Note) => {
@@ -74,6 +79,7 @@ export default function App() {
   }
   const content = {
     calculator: <Calculator />,
+    alarms: <Alarms lang={lang} alarms={alarms} onChange={setAlarms} />,
     timer: <Timer lang={lang} pomodoro={pomodoro} />,
     mixer: <Mixer lang={lang} mix={mix} mixer={mixer} />,
     parking: <Parking lang={lang} items={thoughts} onChange={setThoughts} />,
@@ -126,6 +132,8 @@ export default function App() {
           )}
         </Widget>
       ))}
+
+      <Ringing lang={lang} alarms={alarms} onChange={setAlarms} />
 
       <div className="dock">
         <Capture lang={lang} onAdd={(text) => setThoughts((list) => [...list, { id: crypto.randomUUID(), text, done: false }])} />

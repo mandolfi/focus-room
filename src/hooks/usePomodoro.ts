@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as p from '../domain/pomodoro'
 import { load, save, watch } from '../domain/storage'
+import { askToNotify, beep, notify, unlock } from '../sound'
 
 interface Saved { timer: p.Timer; durations: p.Durations }
 
@@ -17,21 +18,6 @@ const initial = (): Saved => {
   const fallback = { timer: p.idle(p.DEFAULT_DURATIONS), durations: p.DEFAULT_DURATIONS }
   const saved = load('pomodoro', fallback, isSaved)
   return { timer: saved.timer, durations: p.sanitize(saved.durations) }
-}
-
-function beep() {
-  try {
-    const ctx = new AudioContext()
-    const gain = ctx.createGain()
-    gain.gain.setValueAtTime(0.2, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2)
-    const osc = ctx.createOscillator()
-    osc.frequency.value = 660
-    osc.connect(gain).connect(ctx.destination)
-    osc.onended = () => void ctx.close()
-    osc.start()
-    osc.stop(ctx.currentTime + 1.2)
-  } catch { /* browser senza Web Audio: resta l'avviso a schermo */ }
 }
 
 export function usePomodoro() {
@@ -56,9 +42,7 @@ export function usePomodoro() {
       if (!result.completed) return
       setState({ timer: result.timer, durations })
       beep()
-      if (globalThis.Notification?.permission === 'granted') {
-        try { new Notification('Focus Room', { body: result.completed.goal || '⏱' }) } catch { /* non supportata */ }
-      }
+      notify(result.completed.goal || '⏱')
     }
     const id = setInterval(check, 500)
     document.addEventListener('visibilitychange', check)
@@ -80,7 +64,8 @@ export function usePomodoro() {
       }))
     },
     start: (goal: string) => {
-      if (globalThis.Notification?.permission === 'default') void Notification.requestPermission()
+      unlock()
+      askToNotify()
       update((t, d) => p.start(t, d, Date.now(), goal.trim()))
     },
     pause: () => update((t) => p.pause(t, Date.now())),
