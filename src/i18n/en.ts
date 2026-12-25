@@ -6,6 +6,8 @@ export const en: Record<keyof typeof it, string> = {
   resume: 'Resume',
   cancel: 'Cancel',
   close: 'Close',
+  moveWithArrows: 'move with arrow keys',
+  nextGoal: 'Next',
   timer: 'Pomodoro',
   mixer: 'Sound',
   parking: 'Distraction parking',

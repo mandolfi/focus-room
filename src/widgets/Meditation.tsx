@@ -36,7 +36,8 @@ export function Meditation({ lang, onClose }: { lang: Lang; onClose: () => void 
     <div role="dialog" aria-modal="true" aria-label={t(lang, 'meditate')} className="meditation">
       {run ? (
         <>
-          <div className={`breath ${inhale ? 'in' : 'out'}`}><span>{t(lang, inhale ? 'inhale' : 'exhale')}</span></div>
+          {/* Al primo istante nessuna classe: il cerchio parte da piccolo e la transizione si vede. */}
+          <div className={`breath ${elapsed ? (inhale ? 'in' : 'out') : ''}`}><span>{t(lang, inhale ? 'inhale' : 'exhale')}</span></div>
           <p className="phrase">{phrase}</p>
         </>
       ) : (

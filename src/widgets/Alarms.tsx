@@ -1,13 +1,26 @@
 import { useEffect, useState } from 'react'
 import { nextAt, type Alarm } from '../domain/alarms'
+import { useNow } from '../hooks/useNow'
 import { t, type Lang } from '../i18n/t'
 import { askToNotify, beep, notify, unlock } from '../sound'
 
 const hhmm = (at: number, lang: Lang) => new Date(at).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
 
+/** Il giorno di una sveglia che non è di oggi: «domani», oppure la data. */
+function dayLabel(at: number, now: number, lang: Lang): string {
+  const day = new Date(at).toDateString()
+  if (day === new Date(now).toDateString()) return ''
+  const tomorrow = new Date(now)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  return day === tomorrow.toDateString()
+    ? new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(1, 'day')
+    : new Date(at).toLocaleDateString(lang, { day: 'numeric', month: 'short' })
+}
+
 export function Alarms({ lang, alarms, onChange }: { lang: Lang; alarms: Alarm[]; onChange: (a: Alarm[]) => void }) {
   const [time, setTime] = useState('')
   const [label, setLabel] = useState('')
+  const now = useNow(5_000)
   return (
     <div className="alarms">
       <form onSubmit={(e) => {
@@ -27,7 +40,7 @@ export function Alarms({ lang, alarms, onChange }: { lang: Lang; alarms: Alarm[]
       <ul className="thoughts">
         {[...alarms].sort((a, b) => a.at - b.at).map((a) => (
           <li key={a.id}>
-            <span><strong>{hhmm(a.at, lang)}</strong> {a.label}</span>
+            <span><strong>{hhmm(a.at, lang)}</strong> <small>{dayLabel(a.at, now, lang)}</small> {a.label}</span>
             <button type="button" aria-label={t(lang, 'remove')} onClick={() => onChange(alarms.filter((x) => x.id !== a.id))}>×</button>
           </li>
         ))}
