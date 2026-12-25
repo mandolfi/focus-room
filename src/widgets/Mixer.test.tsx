@@ -31,6 +31,18 @@ it('non suona finché non si preme, poi solo i canali con volume', async () => {
   await press('Suona')
   expect(played.sort()).toEqual(['/audio/piano.mp3', '/audio/rain.mp3'])
 })
+it('finito un brano del piano parte il successivo, poi si ricomincia', async () => {
+  render(<Harness />)
+  await press('Suona')
+  const piano = audios.find((a) => a.getAttribute('src') === '/audio/piano.mp3')!
+  expect(piano.loop).toBe(false)
+  const end = () => act(() => { piano.dispatchEvent(new Event('ended')) })
+  end()
+  expect(piano.getAttribute('src')).toBe('/audio/piano-2.mp3')
+  for (let i = 0; i < 4; i++) end()
+  expect(piano.getAttribute('src')).toBe('/audio/piano.mp3')
+  expect(audios.find((a) => a.getAttribute('src') === '/audio/rain.mp3')?.loop ?? true).toBe(true)
+})
 it('il massimo è contenuto e la parte bassa della barra è graduale', async () => {
   render(<Harness />)
   await press('Suona')

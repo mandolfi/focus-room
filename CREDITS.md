@@ -19,6 +19,10 @@ Shippori Mincho (SIL Open Font License 1.1), dal pacchetto `@fontsource/shippori
 | File | Brano e autore | Licenza |
 |---|---|---|
 | piano.mp3 | "Gymnopedie No. 1" (Satie), eseguita da Kevin MacLeod, incompetech.com | CC BY 4.0 |
+| piano-2.mp3 | "Gymnopedie No. 2" (Satie), eseguita da Kevin MacLeod, incompetech.com | CC BY 4.0 |
+| piano-3.mp3 | "Gymnopedie No. 3" (Satie), eseguita da Kevin MacLeod, incompetech.com | CC BY 4.0 |
+| piano-4.mp3 | "Meditation Impromptu 01", Kevin MacLeod, incompetech.com | CC BY 4.0 |
+| piano-5.mp3 | "Meditation Impromptu 02", Kevin MacLeod, incompetech.com | CC BY 4.0 |
 | jazz.mp3 | "Cool Vibes", Kevin MacLeod, incompetech.com | CC BY 4.0 |
 | koto.mp3 | "Ripples", Kevin MacLeod, incompetech.com | CC BY 4.0 |
 | flute.mp3 | "Todd Barton Shakuhachi Ro Reel", makenoisemusic, freesound.org/s/470651 | CC0 |
