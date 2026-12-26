@@ -21,6 +21,17 @@ const PRIVACY = {
   ],
 }
 
+const OWNER = 'Marco Andolfi'
+const EMAIL = 'andolfi.marco@gmail.com'
+const CONTROLLER = {
+  it: 'Responsabile del trattamento dei dati:',
+  en: 'Controller of your personal data:',
+}
+const RIGHTS = {
+  it: 'Scrivi a questo indirizzo per domande sulla privacy o per esercitare i tuoi diritti (accesso, rettifica, cancellazione, opposizione). Puoi anche presentare reclamo all’autorità per la protezione dei dati.',
+  en: 'Write to this address with privacy questions or to exercise your rights (access, correction, deletion, objection). You may also lodge a complaint with your data protection authority.',
+}
+
 const GOOGLE = { it: 'Informativa sulla privacy di Google', en: 'Google Privacy Policy' }
 
 export function Legal() {
@@ -29,6 +40,8 @@ export function Legal() {
     <main className="legal">
       <a href="/">{t(lang, 'back')}</a>
       <h1>{t(lang, 'legal')}</h1>
+      <p>{CONTROLLER[lang]} {OWNER}, <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      <p>{RIGHTS[lang]}</p>
       {PRIVACY[lang].map((p) => <p key={p}>{p}</p>)}
       <p><a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{GOOGLE[lang]}</a></p>
       <pre>{credits}</pre>
