@@ -27,10 +27,10 @@ function Art({ kind, color }: { kind: ReturnType<typeof prizeKind>; color: strin
   )
 }
 
-export function Shelf({ lang, count, still, className }: { lang: Lang; count: number; still: boolean; className: string }) {
+export function Shelf({ lang, count, still }: { lang: Lang; count: number; still: boolean }) {
   if (!count) return null
   return (
-    <div className={`shelf ${still ? 'still' : ''} ${className}`}>
+    <div className={`shelf ${still ? 'still' : ''}`}>
       {Array.from({ length: Math.min(count, 18) }, (_, i) => (
         <svg key={i} className="prize" viewBox="0 0 64 64" role="img" aria-label={t(lang, prizeKind(i))}>
           <Art kind={prizeKind(i)} color={COLORS[i % 3]} />

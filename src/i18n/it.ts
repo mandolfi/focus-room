@@ -94,7 +94,6 @@ export const it = {
   parkList: 'Parcheggiati',
   parkEmpty: 'Niente in sospeso.',
   remove: 'Elimina',
-  showAll: 'Mostra tutto',
   storageError: 'Il browser non permette di salvare: le modifiche andranno perse.',
   phaseDone: 'Tempo!',
   legal: 'Privacy e crediti',

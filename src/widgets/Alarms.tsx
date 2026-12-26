@@ -50,7 +50,7 @@ export function Alarms({ lang, alarms, onChange }: { lang: Lang; alarms: Alarm[]
   )
 }
 
-/** L'avviso che compare sopra a tutto, zen compresa, finché non si risponde. */
+/** L'avviso che compare sopra a tutto, finché non si risponde. */
 export function Ringing({ lang, alarms, onChange }: { lang: Lang; alarms: Alarm[]; onChange: (a: Alarm[]) => void }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {

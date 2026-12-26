@@ -49,7 +49,6 @@ export default function App() {
   const [canSave, setCanSave] = useState(() => save('probe', 1))
   // Prima degli effetti che salvano, così nessun errore va perso.
   useEffect(() => onSaveError(() => setCanSave(false)), [])
-  const [showAll, setShowAll] = useState(false)
   const [log, setLog] = useState(() => load('sessions', [], isSessions))
   const [reward, setReward] = useState('')
   const [meditating, setMeditating] = useState(false)
@@ -67,8 +66,6 @@ export default function App() {
 
   const { phase, status } = pomodoro.timer
   const working = phase === 'work' && status === 'running'
-  const zen = working && !showAll
-  if (!working && showAll) setShowAll(false)
   const active = status !== 'idle'
   const time = clock(pomodoro.leftMs)
   useEffect(() => { document.title = active ? `${time} · Focus Room` : 'Focus Room' }, [active, time])
@@ -136,8 +133,8 @@ export default function App() {
   }
 
   return (
-    <main className={`room ${zen ? 'zen' : ''}`} style={{ backgroundImage: `url(${room.background})` }}>
-      <nav className={`bar ${zen ? 'zen-hidden' : ''}`}>
+    <main className="room" style={{ backgroundImage: `url(${room.background})` }}>
+      <nav className="bar">
         <div className="group" aria-label={t(lang, 'rooms')}>
           {ROOMS.map((r) => (
             <button key={r.id} type="button" aria-pressed={r.id === room.id} onClick={() => { setRoomId(r.id); setMix(r.mix) }}>
@@ -168,7 +165,6 @@ export default function App() {
       <div className="stack">
       {WIDGETS.filter((id) => layout[id].open || (id === 'timer' && active)).map((id) => (
         <Widget key={id} id={id} title={t(lang, id)} closeLabel={t(lang, 'close')} moveLabel={t(lang, 'moveWithArrows')} box={layout[id]}
-          className={zen && id !== 'timer' ? 'zen-hidden' : ''}
           onMove={(x, y) => setBox(id, { x, y })} onClose={id === 'timer' && active ? undefined : () => setBox(id, { open: false })}>
           {content[id]}
         </Widget>
@@ -176,7 +172,7 @@ export default function App() {
 
       {notes.map((note) => (
         <Widget key={note.id} id={note.id} title={t(lang, 'note')} closeLabel={t(lang, 'close')} moveLabel={t(lang, 'moveWithArrows')} box={{ x: note.x, y: note.y, open: true }}
-          className={`note ${zen ? 'zen-hidden' : ''}`} onMove={(x, y) => editNote(note.id, { x, y })} onClose={() => removeNote(note)}>
+          className="note" onMove={(x, y) => editNote(note.id, { x, y })} onClose={() => removeNote(note)}>
           {note.kind === 'text' ? (
             <textarea value={note.text} maxLength={500} aria-label={t(lang, 'note')} placeholder={t(lang, 'notePlaceholder')}
               onChange={(e) => editNote(note.id, { text: e.target.value })} />
@@ -187,7 +183,7 @@ export default function App() {
       ))}
       </div>
 
-      <Shelf lang={lang} count={unlocked(stats(log, 0).xp)} still={working} className={zen ? 'zen-hidden' : ''} />
+      <Shelf lang={lang} count={unlocked(stats(log, 0).xp)} still={working} />
       {phase !== 'work' && !skippedBreak && <Exercises lang={lang} onSkip={() => setSkippedBreak(true)} />}
       <p role="status" className="reward">{reward}</p>
       {meditating && <Meditation lang={lang} onClose={closeMeditation} />}
@@ -196,7 +192,6 @@ export default function App() {
 
       <div className="dock">
         <Capture lang={lang} onAdd={(text) => setThoughts((list) => [...list, { id: crypto.randomUUID(), text, done: false }])} />
-        {working && !showAll && <button type="button" onClick={() => setShowAll(true)}>{t(lang, 'showAll')}</button>}
       </div>
     </main>
   )

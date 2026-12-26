@@ -50,11 +50,11 @@ it('un post-it vuoto si chiude subito', () => {
   closeFirst()
   expect(notes()).toHaveLength(0)
 })
-it('i post-it spariscono in zen', () => {
+it('i post-it restano mentre il pomodoro gira', () => {
   render(<App />)
   click('+ Post-it')
   click('Avvia')
-  expect(notes()[0].classList).toContain('zen-hidden')
+  expect(notes()[0].classList).not.toContain('zen-hidden')
 })
 it('la calcolatrice si apre dalla barra e calcola anche da tastiera', () => {
   render(<App />)

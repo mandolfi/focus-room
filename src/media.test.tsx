@@ -72,7 +72,7 @@ it('YouTube: chiudere il widget toglie il player', () => {
   fireEvent.click(widget('youtube').querySelector('[aria-label="Chiudi"]')!)
   expect(frame()).toBeNull()
 })
-it('in zen video e radio restano montati e continuano', () => {
+it('mentre il pomodoro gira video e radio restano visibili e continuano', () => {
   render(<App />)
   openOnly('Radio')
   click('YouTube')
@@ -80,8 +80,8 @@ it('in zen video e radio restano montati e continuano', () => {
   startRadio()
   const player = frame()
   click('Avvia')
-  expect(widget('youtube').className).toContain('zen-hidden')
-  expect(widget('radio').className).toContain('zen-hidden')
+  expect(widget('youtube').className).not.toContain('zen-hidden')
+  expect(widget('radio').className).not.toContain('zen-hidden')
   expect(frame()).toBe(player)
   expect(FakeAudio.all[0].paused).toBe(false)
 })

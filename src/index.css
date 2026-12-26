@@ -135,9 +135,6 @@ input[type='range'], input[type='checkbox'] { accent-color: var(--lamp); }
 .dock input { border-radius: 999px !important; }
 .dock button { white-space: nowrap; }
 .alert { margin: 0 0.75rem; background: var(--glass); border: 1px solid var(--lamp); border-radius: 0.6rem; padding: 0.5rem 0.8rem; width: fit-content; }
-.zen-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-/* Un video caricato non si nasconde mai (lo chiede YouTube): in zen si attenua soltanto. */
-.widget.zen-hidden:has(iframe.shown) { opacity: 0.55; visibility: visible; pointer-events: auto; }
 .bar, .widget { transition: opacity 0.6s, visibility 0.6s; }
 .legal { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
 .legal pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mute); }

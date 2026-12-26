@@ -12,15 +12,14 @@ const park = (text: string) => {
   fireEvent.submit(field.closest('form')!)
 }
 
-it('in lavoro restano timer e campo rapido', () => {
+it('in lavoro restano tutti i widget', () => {
   render(<App />)
   click('Avvia')
-  expect(widget('mixer').classList).toContain('zen-hidden')
-  expect(widget('parking').classList).toContain('zen-hidden')
+  expect(widget('mixer').classList).not.toContain('zen-hidden')
+  expect(widget('parking').classList).not.toContain('zen-hidden')
   expect(widget('timer').classList).not.toContain('zen-hidden')
   park('pagare la bolletta')
   expect(screen.getByText('pagare la bolletta')).toBeTruthy()
-  click('Mostra tutto')
   expect(widget('mixer').classList).not.toContain('zen-hidden')
 })
 it('ignora i pensieri vuoti, spunta ed elimina', () => {

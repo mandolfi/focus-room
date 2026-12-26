@@ -96,7 +96,6 @@ export const en: Record<keyof typeof it, string> = {
   parkList: 'Parked',
   parkEmpty: 'Nothing pending.',
   remove: 'Delete',
-  showAll: 'Show everything',
   storageError: 'Your browser blocks saving: changes will be lost.',
   phaseDone: 'Time!',
   legal: 'Privacy and credits',

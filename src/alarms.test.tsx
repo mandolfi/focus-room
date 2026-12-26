@@ -17,7 +17,7 @@ const add = (time: string, label: string) => {
 }
 const ringing = () => screen.queryByRole('alertdialog')
 
-it('suona all’ora scelta, anche in zen, e si chiude con Fatto', () => {
+it('suona all’ora scelta, anche a pomodoro avviato, e si chiude con Fatto', () => {
   render(<App />)
   click('Sveglie')
   add('16:00', 'chiamare Anna')
