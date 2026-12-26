@@ -44,7 +44,6 @@ it('il timer attivo non si può chiudere e il titolo segue il tempo', () => {
   render(<App />)
   click('Avvia')
   expect(widget('timer')!.querySelector('button[aria-label="Chiudi"]')).toBeNull()
-  click('Mostra tutto')
   click('Pomodoro')
   expect(widget('timer')).toBeTruthy()
   expect(document.title).toContain('25:00')
