@@ -23,7 +23,7 @@ export const DEFAULT_LAYOUT: Layout = {
   radio: { x: 1120, y: 420, open: false },
   three: { x: 800, y: 430, open: true },
   quote: { x: 32, y: 490, open: true },
-  review: { x: 740, y: 180, open: false },
+  review: { x: 1120, y: 170, open: false },
   clock: { x: 1120, y: 440, open: false },
   countdown: { x: 420, y: 180, open: false },
   converter: { x: 420, y: 450, open: false },

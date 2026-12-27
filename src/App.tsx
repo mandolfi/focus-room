@@ -20,6 +20,7 @@ import { Diary } from './widgets/Diary'
 import { Exercises } from './widgets/Exercises'
 import { Meditation } from './widgets/Meditation'
 import { Shelf } from './widgets/Shelf'
+import { Menu } from './components/Menu'
 import { Apps } from './widgets/Apps'
 import { Clock } from './widgets/Clock'
 import { Converter } from './widgets/Converter'
@@ -173,6 +174,7 @@ export default function App() {
           ))}
         </div>
         <div className="group">
+          <Menu label="Widget">
           {WIDGETS.map((id) => (
             <button key={id} type="button" aria-pressed={layout[id].open} onClick={() => setBox(id, { open: !layout[id].open })}>
               {t(lang, id)}
@@ -183,6 +185,7 @@ export default function App() {
               {t(lang, kind === 'text' ? 'addNote' : 'addDrawing')}
             </button>
           ))}
+          </Menu>
           <button type="button" onClick={() => setMeditating(true)}>{t(lang, 'meditate')}</button>
           <button type="button" onClick={() => setLang(lang === 'it' ? 'en' : 'it')}>{lang === 'it' ? 'EN' : 'IT'}</button>
           <a href="/legal">{t(lang, 'legal')}</a>
