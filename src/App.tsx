@@ -20,6 +20,17 @@ import { Diary } from './widgets/Diary'
 import { Exercises } from './widgets/Exercises'
 import { Meditation } from './widgets/Meditation'
 import { Shelf } from './widgets/Shelf'
+import { Apps } from './widgets/Apps'
+import { Clock } from './widgets/Clock'
+import { Converter } from './widgets/Converter'
+import { Countdown } from './widgets/Countdown'
+import { Quote } from './widgets/Quote'
+import { Review } from './widgets/Review'
+import { Three } from './widgets/Three'
+import { emptyReviews, emptyThree, isReviews, isThree, restartNote, written } from './domain/daily'
+import { dayKey, timeKey } from './domain/dates'
+import { useNow } from './hooks/useNow'
+import { useStored } from './hooks/useStored'
 import { Calculator } from './widgets/Calculator'
 import { Sketch } from './widgets/Sketch'
 import { Mixer } from './widgets/Mixer'
@@ -29,7 +40,7 @@ import { Timer } from './widgets/Timer'
 
 const isString = (v: unknown): v is string => typeof v === 'string'
 const isLang = (v: unknown): v is Lang => v === 'it' || v === 'en'
-const WIDGETS: WidgetId[] = ['timer', 'mixer', 'parking', 'calculator', 'alarms', 'diary', 'youtube', 'radio']
+const WIDGETS: WidgetId[] = ['timer', 'three', 'review', 'quote', 'clock', 'countdown', 'converter', 'apps', 'mixer', 'parking', 'calculator', 'alarms', 'diary', 'youtube', 'radio']
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => load('lang', detectLang(navigator.language), isLang))
@@ -63,6 +74,17 @@ export default function App() {
     setReward(`+${minutes} XP` + (after > before ? ` · ${t(lang, 'newPrize')} ${t(lang, prizeKind(after - 1))}` : ''))
   })
   const mixer = useMixer(mix, setMix)
+  const now = useNow()
+  const today = dayKey(now)
+  const [three, setThree] = useStored('three', emptyThree, isThree)
+  const [reviews, setReviews] = useStored('reviews', emptyReviews, isReviews)
+  const [reviewTime, setReviewTime] = useStored('reviewTime', '18:00', isString)
+  const [prompted, setPrompted] = useStored('reviewPrompted', '', isString)
+  // All'ora scelta la review si apre da sola, una volta al giorno, se non è già scritta.
+  if (reviewTime && timeKey(now) >= reviewTime && prompted !== today) {
+    setPrompted(today)
+    if (!written(reviews.days[today])) setLayout((l) => ({ ...l, review: { ...l.review, open: true } }))
+  }
 
   const { phase, status } = pomodoro.timer
   const working = phase === 'work' && status === 'running'
@@ -122,6 +144,14 @@ export default function App() {
     if (isEmpty(note) || window.confirm(t(lang, 'deleteNote'))) setNotes((list) => list.filter((n) => n.id !== note.id))
   }
   const content = {
+    three: <Three lang={lang} now={now} data={three} restart={restartNote(reviews, today)} onChange={setThree}
+      onFocus={(text) => { setGoal(text); setLayout((l) => ({ ...l, timer: { ...l.timer, open: true } })) }} />,
+    review: <Review lang={lang} now={now} data={reviews} time={reviewTime} onTime={setReviewTime} onChange={setReviews} />,
+    quote: <Quote lang={lang} />,
+    clock: <Clock lang={lang} />,
+    countdown: <Countdown lang={lang} />,
+    converter: <Converter lang={lang} />,
+    apps: <Apps lang={lang} />,
     diary: <Diary lang={lang} log={log} />,
     youtube: <YouTube lang={lang} />,
     radio: <Radio lang={lang} />,

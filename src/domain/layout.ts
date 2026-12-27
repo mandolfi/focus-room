@@ -1,4 +1,5 @@
 export type WidgetId = 'timer' | 'mixer' | 'parking' | 'calculator' | 'alarms' | 'diary' | 'youtube' | 'radio'
+  | 'three' | 'review' | 'clock' | 'countdown' | 'quote' | 'converter' | 'apps'
 export interface Box { x: number; y: number; open: boolean }
 export type Layout = Record<WidgetId, Box>
 interface Size { w: number; h: number }
@@ -19,7 +20,14 @@ export const DEFAULT_LAYOUT: Layout = {
   alarms: { x: 1120, y: 144, open: false },
   diary: { x: 420, y: 200, open: false },
   youtube: { x: 800, y: 300, open: false },
-  radio: { x: 32, y: 490, open: false },
+  radio: { x: 1120, y: 420, open: false },
+  three: { x: 800, y: 430, open: true },
+  quote: { x: 32, y: 490, open: true },
+  review: { x: 740, y: 180, open: false },
+  clock: { x: 1120, y: 440, open: false },
+  countdown: { x: 420, y: 180, open: false },
+  converter: { x: 420, y: 450, open: false },
+  apps: { x: 1090, y: 260, open: false },
 }
 
 /** Accetta anche disposizioni salvate prima che esistessero i widget più recenti. */
