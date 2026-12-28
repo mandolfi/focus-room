@@ -25,11 +25,14 @@ export function Widget({ id, title, closeLabel, moveLabel = '', box, onMove, onC
 
   const move = (x: number, y: number) => {
     const el = ref.current!
-    const next = clamp(
+    const fit = clamp(
       { ...box, x, y },
       { w: el.offsetWidth, h: el.offsetHeight },
       { w: window.innerWidth, h: window.innerHeight },
     )
+    // Sotto la barra in alto l'intestazione non si potrebbe più afferrare.
+    const top = document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 0
+    const next = { ...fit, y: Math.max(fit.y, top) }
     if (next.x !== box.x || next.y !== box.y) onMove(next.x, next.y)
   }
 
